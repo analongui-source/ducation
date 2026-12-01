@@ -1,48 +1,168 @@
-<!doctype html>
-<html lang="pt-BR" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Modelo de Jogo — Jogos VR</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="app">
-      <header class="top">
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Missão Misturas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="estacao-espacial" id="app">
+    <!-- Cabeçalho com placar, rodada, vidas e botão de tema -->
+    <header class="painel-superior">
+      <div class="titulo-area">
+        <span class="emblema" aria-hidden="true">🚀</span>
         <div>
-          <span class="kicker">Modelo</span>
-          <h1 id="title">Clique no Alvo</h1>
-          <p class="subtitle">Troque este jogo pelo seu. O contrato já está pronto.</p>
+          <h1>Missão Misturas</h1>
+          <p class="subtitulo">Estação Orbital de Análise Química</p>
         </div>
-        <button id="restart" class="btn" type="button">Reiniciar</button>
-      </header>
-
-      <main>
-        <div class="hud">
-          <span class="pill">Alvos: <strong id="score">0</strong>/<span id="total">10</span></span>
-          <span class="pill">Tempo: <strong id="timer">0,0s</strong></span>
-        </div>
-
-        <div id="board" class="board" aria-label="Área do jogo">
-          <p id="start-hint" class="start-hint">Clique no alvo para começar</p>
-        </div>
-      </main>
-
-      <footer class="bottom">
-        <p>Este é o arquivo <code>game.js</code>. Leia os comentários e adapte.</p>
-      </footer>
-    </div>
-
-    <div id="result" class="overlay" hidden>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
-        <div class="modal-icon" aria-hidden="true">🎯</div>
-        <h2 id="result-title">Muito bem!</h2>
-        <p id="result-text">Você concluiu o jogo.</p>
-        <button id="play-again" class="btn btn-primary full" type="button">Jogar de novo</button>
       </div>
-    </div>
 
-    <script src="game.js"></script>
-  </body>
+      <div class="status-grupo">
+        <div class="caixa-status" aria-label="Rodada atual">
+          <span class="rotulo">Rodada</span>
+          <strong id="texto-rodada">1/8</strong>
+        </div>
+
+        <div class="caixa-status" aria-label="Pontuação">
+          <span class="rotulo">Pontos</span>
+          <strong id="texto-pontos">0</strong>
+        </div>
+
+        <div class="caixa-status" aria-label="Vidas restantes">
+          <span class="rotulo">Vidas</span>
+          <strong id="texto-vidas">❤️❤️❤️</strong>
+        </div>
+
+        <button
+          type="button"
+          id="btn-tema"
+          class="botao-icone"
+          aria-label="Alternar entre tema escuro e claro"
+          title="Mudar tema"
+        >
+          ☀️
+        </button>
+      </div>
+    </header>
+
+    <!-- Tela Inicial -->
+    <section id="tela-inicio" class="cartao-central">
+      <h2>Bem-vindo(a) à Estação Orbital!</h2>
+      <p>
+        Coletamos <strong>8 amostras espaciais</strong>. Sua missão é analisar cada frasco
+        e separá-lo na cápsula correta:
+      </p>
+      <ul class="lista-regras">
+        <li>
+          <strong>Homogênea:</strong> apresenta apenas <strong>1 fase</strong> visual (tudo parece uma coisa só).
+        </li>
+        <li>
+          <strong>Heterogênea:</strong> apresenta <strong>2 ou mais fases</strong> (dá para ver as partes separadas).
+        </li>
+        <li>
+          Você tem <strong>3 vidas</strong> e precisa fazer pelo menos <strong>60 pontos</strong> para vencer!
+        </li>
+      </ul>
+      <button type="button" id="btn-iniciar" class="botao-principal">
+        Iniciar Missão
+      </button>
+    </section>
+
+    <!-- Tela Principal do Jogo -->
+    <section id="tela-jogo" class="area-jogo oculto" aria-live="polite">
+      <div class="barra-instrucao">
+        <span id="badge-nivel" class="badge-nivel">Nível 1: Básico</span>
+        <p id="instrucao-rodada">
+          Arraste o frasco até a cápsula certa ou toque na cápsula desejada:
+        </p>
+      </div>
+
+      <!-- Bancada com o frasco arrastável -->
+      <div class="bancada-analise">
+        <div
+          id="frasco-amostra"
+          class="frasco-card"
+          draggable="true"
+          tabindex="0"
+          role="button"
+          aria-label="Frasco da amostra atual. Arraste para uma das cápsulas abaixo."
+        >
+          <div class="visual-frasco" id="visual-frasco" aria-hidden="true">
+            <div class="tampa-frasco"></div>
+            <div class="vidro-frasco" id="camadas-frasco"></div>
+          </div>
+          <div class="info-amostra">
+            <h2 id="nome-amostra">Água + Sal dissolvido</h2>
+            <p id="descricao-amostra">Líquido transparente e uniforme.</p>
+            <span class="dica-arrastar">✋ Arraste este frasco</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zonas de destino (Cápsulas) -->
+      <div class="zona-capsulas">
+        <button
+          type="button"
+          id="capsula-homogenea"
+          class="capsula"
+          data-tipo="homogenea"
+          aria-label="Cápsula Mistura Homogênea"
+        >
+          <span class="icone-capsula" aria-hidden="true">🧪</span>
+          <strong>MISTURA HOMOGÊNEA</strong>
+          <small>1 fase visual (uniforme)</small>
+        </button>
+
+        <button
+          type="button"
+          id="capsula-heterogenea"
+          class="capsula"
+          data-tipo="heterogenea"
+          aria-label="Cápsula Mistura Heterogênea"
+        >
+          <span class="icone-capsula" aria-hidden="true">⚗️</span>
+          <strong>MISTURA HETEROGÊNEA</strong>
+          <small>2 ou mais fases visuais</small>
+        </button>
+      </div>
+
+      <!-- Feedback após cada jogada -->
+      <div id="caixa-feedback" class="feedback oculto" role="alert">
+        <p id="texto-feedback"></p>
+        <button type="button" id="btn-proxima" class="botao-secundario">
+          Próxima Amostra ➔
+        </button>
+      </div>
+    </section>
+
+    <!-- Tela Final -->
+    <section id="tela-fim" class="cartao-central oculto">
+      <div id="icone-resultado" class="icone-final" aria-hidden="true">🏆</div>
+      <h2 id="titulo-resultado">Missão Cumprida!</h2>
+      <p id="mensagem-resultado"></p>
+
+      <div class="resumo-final">
+        <div class="dado-final">
+          <span>Pontuação Final</span>
+          <strong id="final-pontos">0 / 80</strong>
+        </div>
+        <div class="dado-final">
+          <span>Acertos</span>
+          <strong id="final-acertos">0 de 8</strong>
+        </div>
+        <div class="dado-final">
+          <span>Meta Mínima</span>
+          <strong>60 pontos</strong>
+        </div>
+      </div>
+
+      <button type="button" id="btn-reiniciar" class="botao-principal">
+        Jogar Novamente
+      </button>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
 </html>
